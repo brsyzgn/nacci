@@ -32,6 +32,10 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# local dev persistence for the bespoke form (never commit client data)
+.data/
 
 # vercel
 .vercel

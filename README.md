@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DIAMOND&LUXURY
 
-## Getting Started
-
-First, run the development server:
+Bespoke high-jewelry website. Next.js (App Router, Cache Components), strict TypeScript,
+Tailwind CSS v4, Framer Motion. Locales: `/en` (reviewed) and `/tr` (**draft**).
 
 ```bash
+npm install
+cp .env.example .env.local   # set FORM_SIGNING_SECRET at minimum
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The bespoke request form works in development (local-disk storage in `.data/`).
+A production build deliberately answers `503 not_configured` until a real database and
+object storage are connected — see [`docs/BESPOKE_BACKEND.md`](docs/BESPOKE_BACKEND.md).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Content the maison must supply
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Nothing below has been invented. Each item is a marked placeholder in the UI.
 
-## Learn More
+- **Photography / film** — every image is a named slot in `data/images.ts` (set
+  `NEXT_PUBLIC_SHOW_IMAGE_BRIEFS=1` to see slot ids and briefs on the page). Until a
+  `src` is given, a generated facet field is shown.
+- **Leonardo da Vinci Cut** — `data/leonardo.ts`: origin, geometry, light performance,
+  craftsmanship, signature characteristics (all `body: null`, `verified: false`). The
+  diamond anatomy diagram is generic and says so; replace it with verified artwork.
+- **References** — `data/references.ts` (placeholders, no client names).
+- **Contact details** — `lib/site.ts` (address, phone, email, Instagram).
+- **Legal pages** — `/legal/*` are noindex placeholders; needs counsel.
+- **Turkish copy** — `content/tr.ts` is a full draft. `localeStatus.tr` in `lib/i18n.ts`
+  keeps it `noindex` and out of the sitemap until set to `"reviewed"`.
 
-To learn more about Next.js, take a look at the following resources:
+## Structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+app/[lang]/…      pages (home, bespoke, collections, leonardo-da-vinci-cut, references, contact, legal)
+app/api/bespoke   request endpoint
+components/       layout · home · bespoke · forms · leonardo · references · ui
+content/          en.ts (source of truth) · tr.ts (draft)
+data/             images, navigation, references, leonardo, maison
+lib/              i18n, seo, site, content facade, bespoke/ (schema, antispam, adapters)
+types/            BespokeRequest, BespokeReferenceImage, content types
+```
