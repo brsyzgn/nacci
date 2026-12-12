@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --no-warnings --test scripts/test-coin-pricing.mjs"
+    "test": "node --no-warnings --import ./scripts/register-ts-ext.mjs --test scripts/test-coin-pricing.mjs scripts/test-assets.mjs scripts/test-bespoke-rules.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

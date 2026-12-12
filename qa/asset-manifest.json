@@ -1,0 +1,460 @@
+{
+  "description": "SHA-256 of every media file under public/. Tests fail when this drifts. Do not regenerate it to silence a failure.",
+  "files": [
+    {
+      "path": "public/images/coin/acc-necklace-loop.webp",
+      "bytes": 38742,
+      "sha256": "a7e60f1770039cb135919c6902869ca602266f90863669405e1f715f2530c377"
+    },
+    {
+      "path": "public/images/coin/acc-pin-back.webp",
+      "bytes": 44764,
+      "sha256": "2e2e8b0895ce6f94b8d0e3a3a622ba337ef4c77e2f0694f5237b85e958467951"
+    },
+    {
+      "path": "public/images/coin/acc-two-tone.webp",
+      "bytes": 48984,
+      "sha256": "89e3e8a973ca492699952c01d8b6ad3bb4b874eec4b2300b36f4d4aac4d00edb"
+    },
+    {
+      "path": "public/images/coin/box-mahogany.webp",
+      "bytes": 24560,
+      "sha256": "e0f623b16085523a99e92fae34ab5c1c8f0adc54e7869e083988b2a78d8a3dbe"
+    },
+    {
+      "path": "public/images/coin/box-mdf.webp",
+      "bytes": 16506,
+      "sha256": "3dfdd5a660c860b144f99f4d587c63822996d1f1bbd17be50f5d2d1bd9844425"
+    },
+    {
+      "path": "public/images/coin/finish-enamel.webp",
+      "bytes": 49924,
+      "sha256": "ab02dd12d2a03205442cfb5885f2f03c92952ec7e47d23db74593615c099d50d"
+    },
+    {
+      "path": "public/images/coin/finish-gold-plating.webp",
+      "bytes": 50610,
+      "sha256": "53946b576295760bd22090ff8e29760528d7165427410c944f01de5c0e7b10ba"
+    },
+    {
+      "path": "public/images/coin/finish-nickel-chrome.webp",
+      "bytes": 41520,
+      "sha256": "aecc21f7649eae2ea683ade965d00bd0938f80d2e6a88c27bea8408043eabf42"
+    },
+    {
+      "path": "public/images/coin/finish-silver-oxide.webp",
+      "bytes": 45652,
+      "sha256": "fb840e9dfbe639860d2f2ed699821b0b05a72198e6080253c54cea44323d78c2"
+    },
+    {
+      "path": "public/images/coin/metal-brass.webp",
+      "bytes": 50016,
+      "sha256": "c0920260ed39752bebc36c9b57b1f2005b5b4141668f2df142d356244075296c"
+    },
+    {
+      "path": "public/images/coin/metal-silver.webp",
+      "bytes": 40924,
+      "sha256": "fda7d9e23bb436f9521481d1f631bfb7307bbd22bfe28025b60343b718381c62"
+    },
+    {
+      "path": "public/images/coin/size-3cm.webp",
+      "bytes": 21410,
+      "sha256": "6e5287de11442e5afbc9f3dbf82f9211e07dcd1dd4307127e676b020405516e7"
+    },
+    {
+      "path": "public/images/coin/size-4cm.webp",
+      "bytes": 28340,
+      "sha256": "8f414932cdb969ad62635f670a9c4b6b6092ae941839d111c8cc860808640aeb"
+    },
+    {
+      "path": "public/images/coin/size-7cm.webp",
+      "bytes": 45430,
+      "sha256": "bb6ced8180bc0d46178d6fbd5194a762dc654cc59cbc8c13ee65c6dc2896a954"
+    },
+    {
+      "path": "public/images/gems/cushion-diamond-master.webp",
+      "bytes": 639852,
+      "sha256": "30d3abbb1eab0270e865cd3bb1d6c450dd62dfd8461f4bebec564ecc608e564d"
+    },
+    {
+      "path": "public/images/gems/cushion-diamond.webp",
+      "bytes": 162068,
+      "sha256": "6d8a51cfd933bfb99f2752066f2a59e9ad03d3e79a27546aa317b8586fcf0c82"
+    },
+    {
+      "path": "public/images/gems/emerald-cut-diamond-master.webp",
+      "bytes": 327672,
+      "sha256": "88d943f9ab25102fd895bddd8d441c6ea54fd2b8375a4c3ec75df18e2714f450"
+    },
+    {
+      "path": "public/images/gems/emerald-cut-diamond.webp",
+      "bytes": 75158,
+      "sha256": "b169bfb288af0917b852829fcc61101ff9846b5d5677224385b650c39b5b171c"
+    },
+    {
+      "path": "public/images/gems/emerald-master.webp",
+      "bytes": 307448,
+      "sha256": "96a34689b77b14819a7368a3687e31f9e93150889d479c5df2e2ebeeacbe7e1d"
+    },
+    {
+      "path": "public/images/gems/emerald.webp",
+      "bytes": 54710,
+      "sha256": "f8fcab55068a9d112b09e285fdecda016be944d755404ecccc8c531d278a5744"
+    },
+    {
+      "path": "public/images/gems/leonardo-cut-master.webp",
+      "bytes": 224158,
+      "sha256": "fdae6fdc7d96b5dbe616743f143374bf74ef3c89c0e1b5667a991f7097acf264"
+    },
+    {
+      "path": "public/images/gems/leonardo-da-vinci-cut-master.webp",
+      "bytes": 110004,
+      "sha256": "bc7f456971d63567907abc0daf88a67155a719b338121149515be76405753f4d"
+    },
+    {
+      "path": "public/images/gems/leonardo-da-vinci-cut.webp",
+      "bytes": 95920,
+      "sha256": "0a01c56cccafdca9390b0228742f05a0623ad2a514ba830feb77a25855399a0a"
+    },
+    {
+      "path": "public/images/gems/leonardo-diamond-poster.webp",
+      "bytes": 76594,
+      "sha256": "4dee2911087301adf5ecbbf7281f297feb8a8d95b9f4531e80de7642fc06b08a"
+    },
+    {
+      "path": "public/images/gems/marquise-diamond-master.webp",
+      "bytes": 351464,
+      "sha256": "bfdcb6c03970bbffea9a0bf50124f455e562e1b4ececae2ba19c8df3082d20c8"
+    },
+    {
+      "path": "public/images/gems/marquise-diamond.webp",
+      "bytes": 93418,
+      "sha256": "6796be51adbbbfd203695921d32c5dfb551c34d2dfe63e68a211b778e742e9e8"
+    },
+    {
+      "path": "public/images/gems/oval-diamond-master.webp",
+      "bytes": 464798,
+      "sha256": "1cd66b76bc2fa626b8238157f1294b41b7da834a68bf7eef1d583a742cfa6a1e"
+    },
+    {
+      "path": "public/images/gems/oval-diamond.webp",
+      "bytes": 124422,
+      "sha256": "1f27a31afbb2baf624d9ba9c9174150ee2c3498b136c9888d24ac4e891893aa8"
+    },
+    {
+      "path": "public/images/gems/pear-diamond-master.webp",
+      "bytes": 453890,
+      "sha256": "9db24dabd90dd95cfef880a06449ab0e52abaea80a4b59d124c0143f24d3d741"
+    },
+    {
+      "path": "public/images/gems/pear-diamond.webp",
+      "bytes": 121236,
+      "sha256": "fab3d9443681ce44b334a7029931e17b268d9a28595881f6280d5e93b6fd4941"
+    },
+    {
+      "path": "public/images/gems/pink-diamond-master.webp",
+      "bytes": 365092,
+      "sha256": "0189067ce9a59be2a0b24e1eb4d3939a394ced13d017bb47fea1b4ac75d884b4"
+    },
+    {
+      "path": "public/images/gems/pink-diamond.webp",
+      "bytes": 100718,
+      "sha256": "39ace31b77f4a4aed7c5d95f68c2691cbcd6fb3d99ef334871ac04b9388317b5"
+    },
+    {
+      "path": "public/images/gems/princess-diamond-master.webp",
+      "bytes": 671608,
+      "sha256": "23ba2a353dab133bf5a8fb35fd97b731c88392bccb05284a688caf243a84aa91"
+    },
+    {
+      "path": "public/images/gems/princess-diamond.webp",
+      "bytes": 160304,
+      "sha256": "cf10ef2884d7e6f540857b078ed2596acdbe9943bcbf4eb2a4ecf13fe6e766c6"
+    },
+    {
+      "path": "public/images/gems/radiant-diamond-master.webp",
+      "bytes": 530406,
+      "sha256": "a9c5d571b5326ea8ee0c1d5e40f3019d6ea665eb13a6b7c2c28f35dc38418049"
+    },
+    {
+      "path": "public/images/gems/radiant-diamond.webp",
+      "bytes": 136268,
+      "sha256": "821542782f349ddbbb44c71324effb2c2864ba3bd6267036b53ffbf97004811d"
+    },
+    {
+      "path": "public/images/gems/round-brilliant-master.webp",
+      "bytes": 131840,
+      "sha256": "63192d03a3ca3d4a2819fb36b3ce442b512c2408aedac221eee5a02088408a34"
+    },
+    {
+      "path": "public/images/gems/round-brilliant.webp",
+      "bytes": 131840,
+      "sha256": "63192d03a3ca3d4a2819fb36b3ce442b512c2408aedac221eee5a02088408a34"
+    },
+    {
+      "path": "public/images/gems/ruby-master.webp",
+      "bytes": 471040,
+      "sha256": "f44e686a246ec30dc2052fb352f4b536fb5d35e6295005b9329aa3af82b29c44"
+    },
+    {
+      "path": "public/images/gems/ruby.webp",
+      "bytes": 110642,
+      "sha256": "6ca0d2bfa176dd26a54fc5611f7aa523fe172e56ae12bb016bae93727279c2d3"
+    },
+    {
+      "path": "public/images/gems/sapphire-master.webp",
+      "bytes": 571734,
+      "sha256": "f76bdabfb6f5ca29c3def69223d1db338c9c0632af02de518754020d00de5bdd"
+    },
+    {
+      "path": "public/images/gems/sapphire.webp",
+      "bytes": 116984,
+      "sha256": "10a246834c890e268b00461cf895202db8b2c2320d236a4c9463c0796905e840"
+    },
+    {
+      "path": "public/images/gems/yellow-diamond-master.webp",
+      "bytes": 587488,
+      "sha256": "f64925c0c2011aaf865b83ee4486e8ef79bd931eee33c15e842b627ae9aa62ec"
+    },
+    {
+      "path": "public/images/gems/yellow-diamond.webp",
+      "bytes": 135196,
+      "sha256": "8fb52f5b90df15f49046eaaa1d29f34e7bd22d1a4aeb78873cff7a41424f574c"
+    },
+    {
+      "path": "public/images/intro/bracelet.jpg",
+      "bytes": 228074,
+      "sha256": "891b1b52c9edc7f5016966101c46ed6085e5ee47921ab6772eb041645e4d45df"
+    },
+    {
+      "path": "public/images/intro/diamond.jpg",
+      "bytes": 191886,
+      "sha256": "c1a879915890bece46e1c5f724242478a22c20449fc9da87cb60904d2903bf68"
+    },
+    {
+      "path": "public/images/intro/earrings.jpg",
+      "bytes": 163124,
+      "sha256": "0da6117d3e3c65173cf64b40107e43937ceb3da1320f9b1ba999b6e958e591e2"
+    },
+    {
+      "path": "public/images/intro/engagement.jpg",
+      "bytes": 135423,
+      "sha256": "2f6f809105101a336bc622747db4cd7424f2645e0bf5162e34ecbe89457148b9"
+    },
+    {
+      "path": "public/images/intro/necklace.jpg",
+      "bytes": 173698,
+      "sha256": "5c7cd8ecab7aade20dab1ffe6f5ba8fe8bcb3f6653f6284593a75d0e2c069ab9"
+    },
+    {
+      "path": "public/images/intro/original.jpg",
+      "bytes": 210619,
+      "sha256": "b353c4868649f3f21f501339e0b5d589d47a7de2cc7491a53b4485b9fa2697c5"
+    },
+    {
+      "path": "public/images/intro/wedding.jpg",
+      "bytes": 179496,
+      "sha256": "2e1df5f772ddf1314480a42c6236bd7756607163034c166a120185e1cd51a493"
+    },
+    {
+      "path": "public/images/journey/cad.jpg",
+      "bytes": 159022,
+      "sha256": "82ebd35dca5fa9ddf3c272a606ce73635fb82091526aa1e09dc934e94bfb0179"
+    },
+    {
+      "path": "public/images/journey/consultation.jpg",
+      "bytes": 174976,
+      "sha256": "38b50b872769ada2dfa39501e6fac116bdfba9230c701cb1862460c607950035"
+    },
+    {
+      "path": "public/images/journey/finished.jpg",
+      "bytes": 126347,
+      "sha256": "a879f3a2feefde6358bae3b434d763cacef1b6f581b5071e2c32be8d7feffad1"
+    },
+    {
+      "path": "public/images/journey/inspiration.jpg",
+      "bytes": 130117,
+      "sha256": "76dd88e53ae083a51bcd82720b4c53cf868db1c87212fbad2e916220f894edd3"
+    },
+    {
+      "path": "public/images/journey/setting.jpg",
+      "bytes": 199148,
+      "sha256": "f0c1deebd74af832be2a7232474bb9686698f32bcd0d6c5934284b12cf63638d"
+    },
+    {
+      "path": "public/images/journey/sketch.jpg",
+      "bytes": 170076,
+      "sha256": "d5aff244cf7ca53f1c32dcd6095e621ac3f691e33b9dc675ca56ca3dd6afe99c"
+    },
+    {
+      "path": "public/images/maison/maison-01-loupe.jpg",
+      "bytes": 158224,
+      "sha256": "54973a39fee47ce2b44127a0fdb0eb08b3a529b5c23a2976d8becc4b0dbf15c5"
+    },
+    {
+      "path": "public/images/maison/maison-02-sketch.jpg",
+      "bytes": 343833,
+      "sha256": "93a3fc0f6d42b6c382beec4846bb63c4351223a93e7cf9079b6d5967b90a43f9"
+    },
+    {
+      "path": "public/images/maison/maison-03-sketch-compact.jpg",
+      "bytes": 116792,
+      "sha256": "06c73025aa6f27094994230c57d85d557c8265a7dcd72044c7066b41cbed4178"
+    },
+    {
+      "path": "public/images/maison/maison-03-sketch.jpg",
+      "bytes": 196638,
+      "sha256": "e79b538348de420ba87bb72404c95a1c58eb5d69ef0202552b3976a245382261"
+    },
+    {
+      "path": "public/images/maison/maison-04-inspection-compact.jpg",
+      "bytes": 110986,
+      "sha256": "4bef925dee2fd4d0d4c4bc7d7f8e7c0c2a79fecd0ffcb3b1d7a5ccf1c879b289"
+    },
+    {
+      "path": "public/images/maison/maison-04-inspection.jpg",
+      "bytes": 180190,
+      "sha256": "e3e5760da5dd76c4eb6dac04d4c8eb03d0700ff8c161e635a5d3256b6312f70f"
+    },
+    {
+      "path": "public/images/maison/maison-05-selection-compact.jpg",
+      "bytes": 130528,
+      "sha256": "d687c847b909230f1c4e15b1ef29ab0af398a1f483503dde908a6a66b0e2aca6"
+    },
+    {
+      "path": "public/images/maison/maison-05-selection.jpg",
+      "bytes": 204223,
+      "sha256": "1287b8f2508d3088bd0402f56d8006c82f41fd6dc7f03606760d41311db88fda"
+    },
+    {
+      "path": "public/images/maison/maison-06-cad-compact.jpg",
+      "bytes": 88483,
+      "sha256": "6a5de66e36f3cf2e5e1d6a79c198e8f335efdc61a77ab3628ba17d31aa605cc0"
+    },
+    {
+      "path": "public/images/maison/maison-06-cad.jpg",
+      "bytes": 151349,
+      "sha256": "efe0e28c886f87c119cad2542cad161c1636935c38d8d1a7f3bc3b9782f076cf"
+    },
+    {
+      "path": "public/images/maison/maison-07-setting-compact.jpg",
+      "bytes": 159027,
+      "sha256": "5f750a686254114a3f6c0957c64836e0fe577dd4e3ae82ba7a50b73467aceca8"
+    },
+    {
+      "path": "public/images/maison/maison-07-setting.jpg",
+      "bytes": 222888,
+      "sha256": "52e72ef073b5081cd7f6e2597099a1d300020cc9596813c835d9c517df828e4b"
+    },
+    {
+      "path": "public/images/maison/maison-08-polishing-compact.jpg",
+      "bytes": 112881,
+      "sha256": "90663e6027b59cc14ae67368ceec2c69b1a1d1b59fc66e120f6bb7805e1ba46c"
+    },
+    {
+      "path": "public/images/maison/maison-08-polishing.jpg",
+      "bytes": 170412,
+      "sha256": "73e7e33c23821ff1b8d304598849da7e1820dea513bbe3ba5449ad7afd0f0f61"
+    },
+    {
+      "path": "public/images/maison/maison-09-finished-compact.jpg",
+      "bytes": 109872,
+      "sha256": "5bbec6537e7aa6dc29b136586ef9971dd7e20b550734c8d53f57f840f725926b"
+    },
+    {
+      "path": "public/images/maison/maison-09-finished.jpg",
+      "bytes": 159281,
+      "sha256": "20282a4eb4e201c4f7bd04b221f2ebcff4149b2b70a1069fde4b85dd32f1c427"
+    },
+    {
+      "path": "public/images/materials/ring-platinum.webp",
+      "bytes": 26314,
+      "sha256": "8daa4e286bcaebe467b3604c0ff6a1dbacc984f6b7986b3787962977378650e2"
+    },
+    {
+      "path": "public/images/materials/ring-rose-gold.webp",
+      "bytes": 29886,
+      "sha256": "5bbcd7edd55501c7c833ea527be9f9b949a260186b49e5b898a16f1210f22be9"
+    },
+    {
+      "path": "public/images/materials/ring-silver.webp",
+      "bytes": 25152,
+      "sha256": "79de631fa33acc4f5dde67692770b341c0b668364d63170be49a8c7076f388a8"
+    },
+    {
+      "path": "public/images/materials/ring-white-gold.webp",
+      "bytes": 26366,
+      "sha256": "a98099b50a4c36b860b9f6b60128e1df3834990928b59bff7b38741846eb7a0e"
+    },
+    {
+      "path": "public/images/materials/ring-yellow-gold.webp",
+      "bytes": 30804,
+      "sha256": "ae9d45edd5d3c983c5630884d0e0a94cd4292177a534d0e7ff12864fc538d3e5"
+    },
+    {
+      "path": "public/images/references/aurore-compact.jpg",
+      "bytes": 167192,
+      "sha256": "4915100a4e1afcfb11a3053a4b4359f380891aaeaf578f51d8de775f7a370799"
+    },
+    {
+      "path": "public/images/references/aurore.jpg",
+      "bytes": 144688,
+      "sha256": "73308223d9c9326404e1022f2f68526d8fc47c33f77b5147a4c010c63d684bac"
+    },
+    {
+      "path": "public/images/references/celeste-compact.jpg",
+      "bytes": 181991,
+      "sha256": "5f316a736c24d07e9f75ba6b6afe7c142c62d4b3618a1bd855461afaf54da8ae"
+    },
+    {
+      "path": "public/images/references/celeste.jpg",
+      "bytes": 161987,
+      "sha256": "ccd7b58df185117bb58a0eafc8367a4719a94bd650ac1b7e6e82dc0ea9e5ab27"
+    },
+    {
+      "path": "public/images/references/eclat.jpg",
+      "bytes": 172262,
+      "sha256": "b6b91fb66224e2a3f468953ae247adc021debf46d499bcfc933b0aa1fe71d208"
+    },
+    {
+      "path": "public/images/references/emeraude.jpg",
+      "bytes": 185065,
+      "sha256": "9d7d4a74ec004fa7e7f3da12a0a0bc7831968c6e9684f62c6668b38f3798bb18"
+    },
+    {
+      "path": "public/images/references/pave-compact.jpg",
+      "bytes": 205486,
+      "sha256": "4d436daec05c26399e10071199f5f8ea5f269afc99904163dbb1226ea84b8c33"
+    },
+    {
+      "path": "public/images/references/pave.jpg",
+      "bytes": 187092,
+      "sha256": "9307ce3f1ed9a2198b2081dd50a9cdb3e48c4afb162a6b2ade06f7456c451a3c"
+    },
+    {
+      "path": "public/images/references/rosee-compact.jpg",
+      "bytes": 206317,
+      "sha256": "647f6b256a4d94c03a5e80a784624fd156c0a57e8b3a21c7a6c2cc0c3220427a"
+    },
+    {
+      "path": "public/images/references/rosee.jpg",
+      "bytes": 186154,
+      "sha256": "7666eb0d77682b3c461914f5abdc78c29fc770080bf94916ab419fae39343919"
+    },
+    {
+      "path": "public/images/references/rubis.jpg",
+      "bytes": 171348,
+      "sha256": "bba4013680212470f9da90b3f89ba4d7dd825c9c3cf9655756162e5e9bbb9fbc"
+    },
+    {
+      "path": "public/images/references/saphir.jpg",
+      "bytes": 143604,
+      "sha256": "e2132f8e3df89e59c142f8e974f86fce4b855b0be5c520ccec08dd1ff82c61ed"
+    },
+    {
+      "path": "public/videos/leonardo-da-vinci-cut.mp4",
+      "bytes": 2299189,
+      "sha256": "a649172f52764bf022de0a5ee074cd32732006547ac549f9561cc8f91a13e271"
+    }
+  ]
+}
