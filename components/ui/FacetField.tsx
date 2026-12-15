@@ -133,6 +133,7 @@ export function FacetField({
   seed,
   tone,
   animated = false,
+  gain = 1,
   className,
   rings = 5,
   segments = 12,
@@ -140,6 +141,8 @@ export function FacetField({
   seed: number;
   tone: SlotTone;
   animated?: boolean;
+  /** Multiplies facet opacity. The closing section's lantern uses a brighter copy of the same field. */
+  gain?: number;
   className?: string;
   rings?: number;
   segments?: number;
@@ -168,7 +171,7 @@ export function FacetField({
             key={i}
             d={t.d}
             fill={t.fill}
-            fillOpacity={t.opacity}
+            fillOpacity={Math.round(Math.min(t.opacity * gain, gain === 1 ? 0.95 : 0.98) * 1000) / 1000}
             className={animated && t.glint ? "facet" : undefined}
             style={
               animated && t.glint

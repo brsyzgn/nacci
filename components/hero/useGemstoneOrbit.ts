@@ -198,13 +198,22 @@ export function useGemstoneOrbit(
     const keepEl = host.querySelector<HTMLElement>("[data-orbit-keepout]");
     const measureKeep = (): KeepOut | null => {
       if (!keepEl) return null;
-      let top = 0;
-      let node: HTMLElement | null = keepEl;
-      while (node && node !== host) {
-        top += node.offsetTop;
-        node = node.offsetParent as HTMLElement | null;
-      }
-      return { bottom: top + keepEl.offsetHeight, halfWidth: keepEl.offsetWidth / 2 };
+      const origin = (el: HTMLElement) => {
+        let y = 0;
+        let node: HTMLElement | null = el;
+        while (node && node !== host) {
+          y += node.offsetTop;
+          node = node.offsetParent as HTMLElement | null;
+        }
+        return y;
+      };
+      const buttons = origin(keepEl);
+      const ceiling = host.querySelector<HTMLElement>("[data-orbit-ceiling]");
+      return {
+        bottom: buttons + keepEl.offsetHeight,
+        halfWidth: keepEl.offsetWidth / 2,
+        top: ceiling ? origin(ceiling) : 0,
+      };
     };
 
     const layout = () => {

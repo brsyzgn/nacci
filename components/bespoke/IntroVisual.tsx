@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { m, useInView, useReducedMotion } from "framer-motion";
 import { getImageSlot } from "@/data/images";
 import type { Locale } from "@/lib/i18n";
@@ -246,7 +246,12 @@ const GLINT_START = 3.6 * K;
 function IntroOverlay({ kind, spec, locale, sizes }: { kind: string; spec: Spec; locale: Locale; sizes: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { margin: "-10% 0px -10% 0px" });
-  const reduce = useReducedMotion() ?? false;
+  // Read the preference only after mount. The server and the first client
+  // render must agree, or the overlay hydrates into the error screen.
+  const reducePref = useReducedMotion() ?? false;
+  const [settled, setSettled] = useState(false);
+  useEffect(() => setSettled(true), []);
+  const reduce = settled && reducePref;
   const on = reduce ? true : inView;
   const dark = spec.tone === "dark";
   const stroke = STROKE[spec.tone];

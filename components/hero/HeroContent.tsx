@@ -34,6 +34,7 @@ export function HeroContent({ locale, hero, scrollProgress }: HeroContentProps) 
       className="relative z-50 flex w-full flex-col items-center px-10 pb-[11svh] pt-[calc(var(--header-h)+1rem)] text-center sm:px-12"
     >
       <m.p
+        data-orbit-ceiling
         className="eyebrow mb-[clamp(0.75rem,2.4svh,1.5rem)] flex items-center gap-4 text-champagne-soft"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}

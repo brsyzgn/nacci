@@ -21,6 +21,13 @@ interface ImageSlotProps {
   /** Overrides the slot's default crop focus (CSS object-position). */
   objectPosition?: string;
   /**
+   * When to fetch. Omit to keep Next's default (lazy, unless `priority`).
+   * Do not combine with `priority` — preload and loading are mutually exclusive.
+   */
+  loading?: "eager" | "lazy";
+  /** Hint for the browser. Ignored when `priority` inserts a preload. */
+  fetchPriority?: "high" | "low" | "auto";
+  /**
    * Use the slot's dedicated < lg crop and compact focal point. Disable where
    * the frame keeps the desktop ratio on every viewport (e.g. the lightbox).
    */
@@ -55,6 +62,8 @@ export function ImageSlot({
   showBrief = true,
   objectPosition,
   compact = true,
+  loading,
+  fetchPriority,
 }: ImageSlotProps) {
   const cfg = getImageSlot(slot);
   const alt = cfg.alt[locale];
@@ -86,7 +95,23 @@ export function ImageSlot({
       );
     }
 
-    return <Image src={cfg.src} alt={alt} fill sizes={sizes} quality={quality} preload={priority} className={classes} style={style} />;
+    return (
+      <Image
+        src={cfg.src}
+        alt={alt}
+        fill
+        sizes={sizes}
+        quality={quality}
+        className={classes}
+        style={style}
+        {...(priority
+          ? { preload: true as const }
+          : {
+              ...(loading ? { loading } : {}),
+              ...(fetchPriority ? { fetchPriority } : {}),
+            })}
+      />
+    );
   }
 
   if (cfg.placeholder === "plate") {

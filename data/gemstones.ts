@@ -311,7 +311,7 @@ export const gemstones: readonly GemstoneConfig[] = [
 /**
  * Which stones appear in each tier, in orbit order. Placements are spread
  * evenly, so the order IS the composition: diamonds lead, colour punctuates.
- * Mobile and tablet show every stone the desktop ring shows, on a wider oval.
+ * Mobile and tablet show every stone the desktop ring shows, on an oval that fits the hero.
  */
 export const orbitLayouts: Record<OrbitTier, readonly string[]> = {
   desktop: gemstones.map((s) => s.id),

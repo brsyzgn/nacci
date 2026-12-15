@@ -14,12 +14,10 @@ import { RevealText } from "@/components/ui/Reveal";
 
 /** Slow, soft deceleration — nothing snaps. */
 const EASE = [0.22, 1, 0.36, 1] as const;
-/** Image dissolve. The incoming picture settles a little longer than it fades. */
-const FADE_MS = 1000;
-const SETTLE_MS = 1600;
-const FADE_EASING = "cubic-bezier(0.45, 0, 0.2, 1)";
-const SETTLE_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
-const AUTOPLAY_MS = 6500;
+/** Editorial dissolve. Opacity and scale share one duration so the two pictures cross, they don't cut. */
+const IMAGE_MS = 900;
+const IMAGE_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
+const AUTOPLAY_MS = 6000;
 const SWIPE_PX = 48;
 
 // ─── state: current chapter + stacking order, always changed together ───────
@@ -33,34 +31,34 @@ type SliderAction = { type: "go"; to: number };
 
 function sliderReducer(state: SliderState, action: SliderAction): SliderState {
   if (action.to === state.index || action.to < 0 || action.to >= state.z.length) return state;
-  const top = Math.max(...state.z) + 1;
-  return { index: action.to, z: state.z.map((v, i) => (i === action.to ? top : v)) };
+  // The chapter that is leaving stays in front and dissolves. The next one sits
+  // directly beneath it, already opaque, so the frame never opens onto the ground.
+  const front = Math.max(...state.z) + 1;
+  const z = state.z.map(() => 0);
+  z[state.index] = front;
+  z[action.to] = front - 1;
+  return { index: action.to, z };
 }
 
 // ─── one layer of the image stack ───────────────────────────────────────────
 
 /**
- * A chapter's picture. All six stay mounted and stacked (so every image is
- * already decoded when it is needed — no blank frame, no white flash).
+ * A chapter's picture. All six stay mounted (decoded before they are needed —
+ * no blank frame). The leaving chapter stays in front: it fades 1 → 0 and
+ * eases to scale 1.02. The arriving chapter is already opaque underneath and
+ * settles from scale 1.03 → 1. The ground never shows through.
  *
- * Becoming active: the layer is raised to the top, starts transparent and
- * slightly enlarged (scale 1.03), then fades in while settling to 1.
- * Leaving: it stays opaque underneath — so the dissolve never dips to the
- * dark background — while easing to scale 1.02, until the newcomer covers it.
- *
- * Driven with the Web Animations API: compositor-friendly, no React re-render
- * per frame, and every move restarts cleanly from its true starting frame.
+ * The inline opacity is the settled value. The Web Animations API paints over
+ * it for the duration of the dissolve, so a re-render cannot open a blank frame.
  */
 function Slide({
   active,
   z,
-  initiallyActive,
   reduce,
   children,
 }: {
   active: boolean;
   z: number;
-  initiallyActive: boolean;
   reduce: boolean;
   children: React.ReactNode;
 }) {
@@ -70,38 +68,40 @@ function Slide({
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || was.current === active) return;
+    const from = was.current;
     was.current = active;
+    if (typeof el.animate !== "function") return;
 
-    // Older fill-forward animations are cancelled only after the new ones exist,
-    // in the same task — so no intermediate frame is ever painted.
-    const previous = typeof el.getAnimations === "function" ? el.getAnimations() : [];
-    if (typeof el.animate !== "function") {
-      el.style.opacity = "1";
-      return;
-    }
-    if (active) {
-      // Once shown, a layer stays opaque underneath its successors.
-      el.style.opacity = "1";
-      el.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: reduce ? 200 : FADE_MS,
-        easing: FADE_EASING,
+    const mine: Animation[] = [];
+    const track = (animation: Animation) => {
+      mine.push(animation);
+      return animation;
+    };
+
+    // Arriving chapters are covered, so they can be opaque immediately.
+    // Only the chapter in front needs to dissolve.
+    track(
+      el.animate([{ opacity: from ? 1 : 0 }, { opacity: active ? 1 : 0 }], {
+        duration: reduce ? 180 : active ? 0 : IMAGE_MS,
+        easing: IMAGE_EASING,
         fill: "both",
-      });
-      if (!reduce) {
-        el.animate([{ transform: "scale(1.03)" }, { transform: "scale(1)" }], {
-          duration: SETTLE_MS,
-          easing: SETTLE_EASING,
-          fill: "both",
-        });
-      }
-    } else if (!reduce) {
-      el.animate([{ transform: "scale(1)" }, { transform: "scale(1.02)" }], {
-        duration: FADE_MS,
-        easing: SETTLE_EASING,
-        fill: "forwards",
-      });
+      }),
+    );
+    if (!reduce) {
+      track(
+        el.animate(
+          active
+            ? [{ transform: "scale(1.03)" }, { transform: "scale(1)" }]
+            : [{ transform: "scale(1)" }, { transform: "scale(1.02)" }],
+          { duration: IMAGE_MS, easing: IMAGE_EASING, fill: "both" },
+        ),
+      );
     }
-    previous.forEach((a) => a.cancel());
+
+    const previous = typeof el.getAnimations === "function" ? el.getAnimations() : [];
+    previous.forEach((animation) => {
+      if (!mine.includes(animation)) animation.cancel();
+    });
   }, [active, reduce]);
 
   return (
@@ -109,7 +109,7 @@ function Slide({
       ref={ref}
       aria-hidden={!active}
       className="absolute inset-0"
-      style={{ opacity: initiallyActive ? 1 : 0, zIndex: z }}
+      style={{ opacity: active ? 1 : 0, zIndex: z }}
     >
       {children}
     </div>
@@ -148,9 +148,8 @@ const copyLine = (rise: number): Variants => ({
   show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } },
   exit: { opacity: 0, y: -6, transition: { duration: 0.26, ease: "easeIn" } },
 });
-const captionV = copyLine(8);
-const titleV = copyLine(18);
-const textV = copyLine(10);
+const titleV = copyLine(10);
+const textV = copyLine(8);
 
 /**
  * Markup for one chapter's copy. Rendered once animated (inside AnimatePresence)
@@ -160,13 +159,13 @@ const textV = copyLine(10);
 function StepCopy({ step }: { step: ProcessStep }) {
   return (
     <>
-      <m.p variants={captionV} className="label-caps mb-6 hidden items-center gap-5 text-champagne-deep lg:flex">
+      <p className="label-caps mb-6 hidden items-center gap-5 text-champagne-deep lg:flex">
         <span aria-hidden="true" className="h-px w-12 bg-current opacity-60" />
         {step.caption}
-      </m.p>
+      </p>
       <m.h3
         variants={titleV}
-        className="mb-6 text-balance font-serif text-[clamp(2.75rem,5.4vw,6rem)] font-normal leading-[0.98] tracking-[-0.024em] text-ink lg:mb-8"
+        className="mb-5 text-balance font-serif text-[clamp(2.25rem,8.6vw,6rem)] font-normal leading-[0.98] tracking-[-0.024em] text-ink sm:text-[clamp(2.75rem,5.4vw,6rem)] lg:mb-8"
       >
         {step.title}
       </m.h3>
@@ -240,6 +239,9 @@ export function BespokeJourney({ locale, dict }: { locale: Locale; dict: Diction
   const step = steps[index];
 
   const reduce = useReducedMotion() ?? false;
+  // The first chapter is visible in the server HTML. Later chapters fade in.
+  const [booted, setBooted] = useState(false);
+  useEffect(() => setBooted(true), []);
   const rootRef = useRef<HTMLDivElement>(null);
   const inView = useInView(rootRef, { amount: 0.4 });
 
@@ -253,6 +255,27 @@ export function BespokeJourney({ locale, dict }: { locale: Locale; dict: Diction
     onVisibility();
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  // Pause while keyboard focus is inside the carousel. Read it after the focus
+  // move settles — focusout can fire before the next element has focus.
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    let frame = 0;
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        setPaused(el.contains(document.activeElement));
+      });
+    };
+    el.addEventListener("focusin", sync);
+    el.addEventListener("focusout", sync);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener("focusin", sync);
+      el.removeEventListener("focusout", sync);
+    };
   }, []);
 
   const autoplaying = autoplay && !reduce && !paused && inView && tabVisible && index < total - 1;
@@ -319,12 +342,13 @@ export function BespokeJourney({ locale, dict }: { locale: Locale; dict: Diction
           role="group"
           aria-roledescription="carousel"
           aria-label={journey.controls.region}
+          tabIndex={0}
           onKeyDown={onKeyDown}
           onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
-          onPointerLeave={(e) => e.pointerType === "mouse" && setPaused(false)}
-          onFocus={() => setPaused(true)}
-          onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false);
+          onPointerLeave={(e) => {
+            if (e.pointerType !== "mouse") return;
+            if (e.currentTarget.contains(document.activeElement)) return;
+            setPaused(false);
           }}
           // Editorial asymmetry: the picture owns ~60% (capped so it still fits the viewport
           // height), the words take the rest and sit close beside it.
@@ -341,7 +365,7 @@ export function BespokeJourney({ locale, dict }: { locale: Locale; dict: Diction
                 className="relative isolate aspect-[4/5] w-full touch-pan-y select-none overflow-hidden bg-night lg:cursor-grab lg:active:cursor-grabbing"
               >
                 {steps.map((s, i) => (
-                  <Slide key={s.id} active={i === index} z={state.z[i]} initiallyActive={i === 0} reduce={reduce}>
+                  <Slide key={s.id} active={i === index} z={state.z[i]} reduce={reduce}>
                     <JourneyVisual
                       kind={s.visual}
                       slot={s.slot}
@@ -363,7 +387,9 @@ export function BespokeJourney({ locale, dict }: { locale: Locale; dict: Diction
                   number={step.number}
                   className="font-serif text-[clamp(4rem,7vw,6.5rem)] font-light italic leading-[0.9]"
                 />
-                <span className="label-caps pb-2 tabular-nums text-mute">/ {totalLabel}</span>
+                <span className="pb-2 font-sans text-[0.65rem] font-medium uppercase tabular-nums tracking-[0.34em] text-mute">
+                  / {totalLabel}
+                </span>
               </div>
             </div>
 
@@ -374,7 +400,9 @@ export function BespokeJourney({ locale, dict }: { locale: Locale; dict: Diction
             >
               <p className="flex items-baseline gap-3 text-ink">
                 <Counter number={step.number} className="font-serif text-6xl font-light italic leading-none" />
-                <span className="label-caps tabular-nums text-mute">/ {totalLabel}</span>
+                <span className="font-sans text-[0.65rem] font-medium uppercase tabular-nums tracking-[0.34em] text-mute">
+                  / {totalLabel}
+                </span>
               </p>
               <AnimatePresence mode="wait" initial={false}>
                 <m.span
@@ -408,18 +436,15 @@ export function BespokeJourney({ locale, dict }: { locale: Locale; dict: Diction
                     </div>
                   ))}
                 </div>
-                <AnimatePresence mode="wait" initial={false}>
-                  <m.div
-                    key={step.id}
-                    className="absolute inset-0"
-                    variants={copyParent}
-                    initial="hidden"
-                    animate="show"
-                    exit="exit"
-                  >
-                    <StepCopy step={step} />
-                  </m.div>
-                </AnimatePresence>
+                <m.div
+                  key={step.id}
+                  className="absolute inset-0"
+                  variants={copyParent}
+                  initial={!booted || reduce ? false : "hidden"}
+                  animate="show"
+                >
+                  <StepCopy step={step} />
+                </m.div>
               </div>
             </div>
 

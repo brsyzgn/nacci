@@ -119,7 +119,7 @@ export const TIERS: Record<OrbitTier, TierSettings> = {
   },
   tablet: {
     periodS: 52,
-    frontUnit: (w) => clamp(w * 0.22, 140, 200),
+    frontUnit: (w) => clamp(w * 0.1, 68, 112),
     rearScale: 0.62,
     rearOpacity: 0.7,
     rearBrightness: 0.8,
@@ -129,7 +129,7 @@ export const TIERS: Record<OrbitTier, TierSettings> = {
   },
   mobile: {
     periodS: 52,
-    frontUnit: (w) => clamp(w * 0.48, 156, 210),
+    frontUnit: (w) => clamp(w * 0.16, 48, 72),
     rearScale: 0.66,
     rearOpacity: 0.78,
     rearBrightness: 0.84,
@@ -194,12 +194,15 @@ export function thetaFromFraction(u: number, arc: Float32Array): number {
 
 /** The copy column the orbit must not cross: bottom edge and half-width, px, in hero coordinates. */
 export interface KeepOut {
+  /** Bottom of the buttons — the front arc passes beneath this. */
   bottom: number;
   halfWidth: number;
+  /** Top of the eyebrow — the rear arc passes above this. */
+  top: number;
 }
 
 /** How much of a front stone may be cropped by the hero's bottom edge when space is tight. */
-const CROP_ALLOWANCE: Record<OrbitTier, number> = { desktop: 0.3, tablet: 0.3, mobile: 0.62 };
+const CROP_ALLOWANCE: Record<OrbitTier, number> = { desktop: 0.3, tablet: 0.08, mobile: 0.08 };
 
 /**
  * Orbit geometry from the hero's box. The ring is deliberately wide and low so
@@ -227,22 +230,20 @@ export function computeGeometry(
     cy = height * 0.53;
     ry = Math.min(height * 0.3, height - cy - unit * 0.55 - 26);
     rx = Math.min(width / 2 - unit * 0.4 - margin, ry * 3.2);
-  } else if (tier === "tablet") {
-    // Same wide oval as the phone, scaled to the wider frame. A near-equal
-    // rx and ry reads as a circle here too.
-    rx = width * 0.82;
-    ry = rx * 0.36;
-    cy = height * 0.48;
   } else {
-    // Horizontal oval, the same family as the desktop ring. The ellipse is
-    // wider than the phone, so the left and right stones crop at the frame
-    // and the hole around the statement stays clearly wider than it is tall.
-    rx = width * 1.45;
-    ry = rx * 0.42;
-    cy = height * 0.56;
+    // Phone and tablet carry every desktop stone, and the whole ring has to
+    // sit inside the hero. A stone's reach is about half its front size.
+    const margin = tier === "mobile" ? 8 : 14;
+    const topInset = tier === "mobile" ? 52 : 64;
+    const reach = unit * 0.52;
+    cy = height * 0.5;
+    rx = Math.max(120, width / 2 - reach - margin);
+    const ryBottom = height - margin - cy - reach;
+    const ryTop = cy - topInset - reach;
+    ry = Math.min(rx * 0.78, ryBottom, ryTop);
   }
 
-  if (keep && tier !== "mobile") {
+  if (keep) {
     const clearance = 16;
     // Top edge of a front stone at the moment it enters the copy column.
     const column = Math.sqrt(Math.max(0, 1 - (keep.halfWidth / rx) ** 2));
@@ -256,9 +257,38 @@ export function computeGeometry(
     }
   }
 
+  // On phone and tablet the rear stones were crossing the eyebrow. Lift the
+  // ring so they travel in the band above it; the loop itself is unchanged.
+  if (keep && tier !== "desktop" && keep.top > 0) {
+    const reach = unit * 0.46;
+    const rearBottom = () => cy - ry + reach;
+    let overlap = rearBottom() - (keep.top - 12);
+    if (overlap > 0) {
+      const margin = tier === "mobile" ? 8 : 14;
+      const roomBelow = height - margin - (cy + ry + reach);
+      const lift = Math.min(overlap, Math.max(0, roomBelow));
+      cy -= lift;
+      overlap -= lift;
+      if (overlap > 0) {
+        // No room to lift further: grow the vertical radius upward only.
+        ry += overlap;
+        cy -= overlap / 2;
+      }
+    }
+  }
+
   cx = Math.round(cx);
   rx = Math.max(rx, 120);
-  ry = Math.max(ry, 90);
+  ry = Math.max(ry, 64);
+  if (tier !== "desktop") {
+    // Keep-out may lower the ring. Pull the vertical radius back in so the
+    // front and rear stones still finish inside the hero.
+    const reach = unit * 0.52;
+    const margin = tier === "mobile" ? 8 : 14;
+    const topInset = tier === "mobile" ? 52 : 64;
+    ry = Math.min(ry, height - margin - cy - reach, cy - topInset - reach);
+    ry = Math.max(ry, 48);
+  }
   return {
     tier,
     cx,
