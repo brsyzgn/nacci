@@ -417,9 +417,13 @@ function CoinRow<T extends string>({
       label: list[i],
       aria: fill(selectAria, { name: list[i] }),
       poster: coinPoster(`${prefix}-${id}`),
+      posterSizes: prefix === "metal" ? "(min-width: 768px) 360px, 72vw" : undefined,
     }));
   }, [ids, prefix, names, selectAria]);
-  const stage = useMemo<StageConfig>(() => ({ kind: "coin", tiles: ids.map((id) => tiles[id]) }), [ids, tiles]);
+  const stage = useMemo<StageConfig>(
+    () => ({ kind: "coin", tiles: ids.map((id) => tiles[id]), sharp: prefix === "metal" }),
+    [ids, tiles, prefix],
+  );
   const select = useCallback((id: string) => onSelect(id as T), [onSelect]);
   return (
     <ObjectRow
@@ -429,7 +433,7 @@ function CoinRow<T extends string>({
       onSelect={select}
       stage={stage}
       labelledBy={labelledBy}
-      copy={{ select: prefs.select, selected: prefs.selected }}
+      copy={{ select: prefs.select, selected: prefs.selected, swipe: prefs.swipe }}
     />
   );
 }

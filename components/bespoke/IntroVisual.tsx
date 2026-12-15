@@ -243,7 +243,23 @@ const SETTLE = 3.4 * K;
 /** Moment (s) the drawing is done and the glints take over. */
 const GLINT_START = 3.6 * K;
 
-function IntroOverlay({ kind, spec, locale, sizes }: { kind: string; spec: Spec; locale: Locale; sizes: string }) {
+function IntroOverlay({
+  kind,
+  spec,
+  locale,
+  sizes,
+  loading,
+  fetchPriority,
+  compact,
+}: {
+  kind: string;
+  spec: Spec;
+  locale: Locale;
+  sizes: string;
+  loading?: "eager" | "lazy";
+  fetchPriority?: "high" | "low" | "auto";
+  compact?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { margin: "-10% 0px -10% 0px" });
   // Read the preference only after mount. The server and the first client
@@ -277,7 +293,15 @@ function IntroOverlay({ kind, spec, locale, sizes }: { kind: string; spec: Spec;
         animate={{ scale: on || reduce ? 1 : 1.06 }}
         transition={reduce ? { duration: 0 } : { duration: on ? SETTLE : 0.4, ease: [0.2, 0.6, 0.2, 1] }}
       >
-        <ImageSlot slot={`intro.${kind}`} locale={locale} sizes={sizes} showBrief={false} />
+        <ImageSlot
+          slot={`intro.${kind}`}
+          locale={locale}
+          sizes={sizes}
+          showBrief={false}
+          loading={loading}
+          fetchPriority={fetchPriority}
+          compact={compact}
+        />
 
         {/* one pass of light across the metal, then a long rest */}
         {!reduce ? (
@@ -438,10 +462,44 @@ function IntroOverlay({ kind, spec, locale, sizes }: { kind: string; spec: Spec;
  * Stage visual for one bespoke piece kind. Falls back to the plain slot when
  * there is no photograph or no measured overlay for the kind.
  */
-export function IntroVisual({ kind, locale, sizes }: { kind: string; locale: Locale; sizes: string }) {
+export function IntroVisual({
+  kind,
+  locale,
+  sizes,
+  loading,
+  fetchPriority,
+  compact = true,
+}: {
+  kind: string;
+  locale: Locale;
+  sizes: string;
+  loading?: "eager" | "lazy";
+  fetchPriority?: "high" | "low" | "auto";
+  /** Keep the desktop crop. The portrait accordion passes false so the 4:5 master is shown whole. */
+  compact?: boolean;
+}) {
   const spec = SPECS[kind];
   if (!spec || !getImageSlot(`intro.${kind}`).src) {
-    return <ImageSlot slot={`intro.${kind}`} locale={locale} sizes={sizes} />;
+    return (
+      <ImageSlot
+        slot={`intro.${kind}`}
+        locale={locale}
+        sizes={sizes}
+        loading={loading}
+        fetchPriority={fetchPriority}
+        compact={compact}
+      />
+    );
   }
-  return <IntroOverlay kind={kind} spec={spec} locale={locale} sizes={sizes} />;
+  return (
+    <IntroOverlay
+      kind={kind}
+      spec={spec}
+      locale={locale}
+      sizes={sizes}
+      loading={loading}
+      fetchPriority={fetchPriority}
+      compact={compact}
+    />
+  );
 }

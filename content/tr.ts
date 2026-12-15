@@ -255,6 +255,7 @@ const tr: Dictionary = {
       },
       select: "Seç",
       selected: "Seçildi",
+      swipe: "Yana kaydır",
       selectAria: "{name} seç",
       optionAria: "{field}: {option}",
       fields: {

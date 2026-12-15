@@ -11,7 +11,6 @@ import {
   type KeepOut,
   easeLuxe,
   lerp,
-  pointOnPath,
   sampleDepth,
   smoothstep,
   thetaFromFraction,
@@ -208,10 +207,15 @@ export function useGemstoneOrbit(
         }
         return y;
       };
-      // Phone and tablet frame the whole column. Desktop still clears the button row only.
+      // Phone and tablet close an oval on the statement. The floor is the lead and buttons beneath it.
       if (tierForWidth(hostWidth) !== "desktop" && copyEl) {
         const top = origin(copyEl);
-        return { top, bottom: top + copyEl.offsetHeight, halfWidth: copyEl.offsetWidth / 2 };
+        return {
+          top,
+          bottom: top + copyEl.offsetHeight,
+          halfWidth: copyEl.offsetWidth / 2,
+          floor: keepEl ? origin(keepEl) : 0,
+        };
       }
       if (!keepEl) return null;
       const buttons = origin(keepEl);
@@ -220,6 +224,7 @@ export function useGemstoneOrbit(
         bottom: buttons + keepEl.offsetHeight,
         halfWidth: keepEl.offsetWidth / 2,
         top: ceiling ? origin(ceiling) : 0,
+        floor: 0,
       };
     };
 
@@ -334,31 +339,16 @@ export function useGemstoneOrbit(
         }
         s.u = (s.u + rate * dt * ramp * speedMul) % 1; // hover never slows the ring; an open card only calms it
 
-        let sinT: number;
-        let cosT: number;
-        let lx: number;
-        let ly: number;
-        if (g.path) {
-          // Rounded frame: stones stay on the path (entrance scales them, it does not pull them onto the type).
-          const p = pointOnPath(s.u, g.path);
-          sinT = clamp(p.y / g.ry, -1, 1);
-          cosT = clamp(p.x / g.rx, -1, 1);
-          sampleDepth(sinT, tier, sample);
-          const persp = lerp(cfg.perspective, 1, sample.d);
-          const grow = 1 + SCROLL_EXPAND * scroll;
-          lx = p.x * grow * persp;
-          ly = p.y * grow;
-        } else {
-          const theta = thetaFromFraction(s.u, g.arc);
-          sinT = Math.sin(theta);
-          cosT = Math.cos(theta);
-          sampleDepth(sinT, tier, sample);
-          // Position on the (slightly foreshortened) ellipse, then tilt the ring.
-          const persp = lerp(cfg.perspective, 1, sample.d);
-          const grow = (1 + SCROLL_EXPAND * scroll) * lerp(0.93, 1, e);
-          lx = g.rx * grow * cosT * persp;
-          ly = g.ry * grow * sinT * persp;
-        }
+        const theta = thetaFromFraction(s.u, g.arc);
+        const sinT = Math.sin(theta);
+        const cosT = Math.cos(theta);
+        sampleDepth(sinT, tier, sample);
+
+        // Position on the (slightly foreshortened) ellipse, then tilt the ring.
+        const persp = lerp(cfg.perspective, 1, sample.d);
+        const grow = (1 + SCROLL_EXPAND * scroll) * lerp(0.93, 1, e);
+        const lx = g.rx * grow * cosT * persp;
+        const ly = g.ry * grow * sinT * persp;
         let x = g.cx + lx * cosTilt - ly * sinTilt;
         let y = g.cy + lx * sinTilt + ly * cosTilt;
 

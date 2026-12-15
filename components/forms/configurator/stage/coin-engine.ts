@@ -52,6 +52,8 @@ export interface CoinTile {
 
 export interface CoinStageOptions extends StageOptions {
   tiles: CoinTile[];
+  /** Same design, drawn with a finer relief map and a denser frame. Used for the two metals. */
+  sharp?: boolean;
 }
 
 const PERIOD = 14; // seconds per revolution
@@ -113,7 +115,7 @@ vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59
 vec3 tone(vec3 lit) { return pow(aces(lit * 0.92), vec3(1.0 / 2.2)); }
 `;
 
-function coinFragment(steps: number): string {
+function coinFragment(steps: number, reliefPx: number): string {
   return (
     COMMON +
     /* glsl */ `
@@ -172,8 +174,8 @@ vec3 calcN(vec3 p) {
 // Height (x) and its slope (yz) from a face's height map: two kernel widths averaged, so a
 // stamped edge reads as a small rounded bevel instead of a one-pixel step.
 vec3 sampleRelief(sampler2D tex, vec2 tc, float lod) {
-  float e1 = 1.2 / ${RELIEF_PX}.0;
-  float e2 = 3.2 / ${RELIEF_PX}.0;
+  float e1 = 1.2 / ${reliefPx}.0;
+  float e2 = 3.2 / ${reliefPx}.0;
   float hgt = textureLod(tex, tc, lod).r;
   vec2 g1 = vec2(textureLod(tex, tc + vec2(e1, 0.0), lod).r - textureLod(tex, tc - vec2(e1, 0.0), lod).r,
                  textureLod(tex, tc + vec2(0.0, e1), lod).r - textureLod(tex, tc - vec2(0.0, e1), lod).r) / (2.0 * e1);
@@ -408,8 +410,10 @@ export function createCoinEngine(opts: CoinStageOptions): StageEngine | null {
   });
   if (!gl) return null;
 
-  const lite = !!opts.lite;
-  const dprCap = lite ? 1.5 : 2;
+  const sharp = !!opts.sharp;
+  const lite = !!opts.lite && !sharp;
+  const dprCap = sharp ? 2.5 : lite ? 1.5 : 2;
+  const reliefPx = sharp ? 2048 : RELIEF_PX;
 
   const needCoin = tiles.some((t) => t.kind === "coin");
   const needBox = tiles.some((t) => t.kind === "box");
@@ -429,7 +433,8 @@ export function createCoinEngine(opts: CoinStageOptions): StageEngine | null {
   let textureB: WebGLTexture | null = null;
   try {
     if (needCoin) {
-      coinP = make(coinFragment(lite ? 56 : 80));
+      coinP = make(coinFragment(sharp ? 96 : lite ? 56 : 80, reliefPx));
+      const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
       const upload = (unit: number, source: HTMLCanvasElement) => {
         const tex = gl.createTexture();
         gl.activeTexture(gl.TEXTURE0 + unit);
@@ -440,10 +445,14 @@ export function createCoinEngine(opts: CoinStageOptions): StageEngine | null {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        if (sharp && aniso) {
+          const max = gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number;
+          gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, max));
+        }
         return tex;
       };
-      texture = upload(0, drawRelief(RELIEF_PX));
-      textureB = upload(1, drawReverse(RELIEF_PX));
+      texture = upload(0, drawRelief(reliefPx));
+      textureB = upload(1, drawReverse(reliefPx));
     }
     if (needBox) boxP = make(boxFragment(lite ? 56 : 80));
   } catch {
@@ -524,7 +533,7 @@ export function createCoinEngine(opts: CoinStageOptions): StageEngine | null {
       // Coins of every size stand on the same table line.
       gl.uniform1f(coinU.uShift, BASE_R - R);
       const coinPx = Math.max(8, r.w * ((2 * R) / 2.58) * scale);
-      gl.uniform1f(coinU.uLod, Math.max(0, Math.log2(RELIEF_PX / coinPx) - 0.4));
+      gl.uniform1f(coinU.uLod, Math.max(0, Math.log2(reliefPx / coinPx) - (sharp ? 1.15 : 0.4)));
       gl.uniform3f(coinU.uF0, t.f0[0], t.f0[1], t.f0[2]);
       const field = t.field ?? t.f0;
       gl.uniform3f(coinU.uField, field[0], field[1], field[2]);
@@ -562,7 +571,7 @@ export function createCoinEngine(opts: CoinStageOptions): StageEngine | null {
     cssW = root.offsetWidth;
     cssH = root.offsetHeight;
     if (!cssW || !cssH) return;
-    dpr = Math.max(Math.min(window.devicePixelRatio || 1, dprCap), lite ? 1.25 : 1.6) * resScale;
+    dpr = Math.max(Math.min(window.devicePixelRatio || 1, dprCap), sharp ? 2 : lite ? 1.25 : 1.6) * resScale;
     const w = Math.max(16, Math.round(cssW * dpr));
     const h = Math.max(16, Math.round(cssH * dpr));
     if (canvas.width !== w || canvas.height !== h) {
@@ -599,9 +608,9 @@ export function createCoinEngine(opts: CoinStageOptions): StageEngine | null {
       if (frames > 60 && !moving) {
         if (dt * 1000 > 55) slowFrames++;
         else slowFrames = Math.max(0, slowFrames - 1);
-        if (slowFrames > 30 && resScale > 0.7) {
+        if (slowFrames > 30 && resScale > (sharp ? 0.9 : 0.7)) {
           slowFrames = 0;
-          resScale = 0.75;
+          resScale = sharp ? 0.9 : 0.75;
           applySize();
         }
       }

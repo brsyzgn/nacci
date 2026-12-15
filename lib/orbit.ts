@@ -129,7 +129,7 @@ export const TIERS: Record<OrbitTier, TierSettings> = {
   },
   mobile: {
     periodS: 52,
-    frontUnit: (w) => clamp(w * 0.125, 42, 58),
+    frontUnit: (w) => clamp(w * 0.115, 40, 52),
     rearScale: 0.66,
     rearOpacity: 0.78,
     rearBrightness: 0.84,
@@ -150,11 +150,6 @@ export interface OrbitGeometry {
   tiltRad: number;
   /** θ at uniform arc-length fractions — see `thetaFromFraction`. */
   arc: Float32Array;
-  /**
-   * Phone and tablet travel a rounded frame around the copy (local lx, ly,
-   * constant arc length, closed). Desktop stays on the ellipse and leaves this null.
-   */
-  path: Float32Array | null;
 }
 
 const ARC_STEPS = 256;
@@ -197,73 +192,6 @@ export function thetaFromFraction(u: number, arc: Float32Array): number {
   return lerp(f * TAU, byArc, ARC_BLEND);
 }
 
-/** Orbit fraction → point on a framed path, in the same local space as the ellipse. */
-export function pointOnPath(u: number, path: Float32Array): { x: number; y: number } {
-  const f = u - Math.floor(u);
-  const x = f * ARC_STEPS;
-  const i = Math.min(Math.floor(x), ARC_STEPS - 1);
-  const t = x - i;
-  const o = i * 2;
-  return {
-    x: path[o] + (path[o + 2] - path[o]) * t,
-    y: path[o + 1] + (path[o + 3] - path[o + 1]) * t,
-  };
-}
-
-/**
- * Closed rounded rectangle, constant speed, starting at the right-hand side and
- * travelling downward (toward the front). Coordinates are local: +y is down.
- */
-function buildFramePath(rx: number, ry: number, cr: number): Float32Array {
-  const r = Math.max(8, Math.min(cr, rx - 4, ry - 4));
-  const straightH = 2 * (rx - r);
-  const straightV = 2 * (ry - r);
-  const arc = (Math.PI / 2) * r;
-  const perim = 2 * straightH + 2 * straightV + 4 * arc;
-  const rightLower = ry - r;
-
-  const at = (dist: number) => {
-    let d = dist;
-    if (d <= rightLower) return { x: rx, y: d };
-    d -= rightLower;
-    if (d <= arc) {
-      const ang = d / r;
-      return { x: rx - r + Math.cos(ang) * r, y: ry - r + Math.sin(ang) * r };
-    }
-    d -= arc;
-    if (d <= straightH) return { x: rx - r - d, y: ry };
-    d -= straightH;
-    if (d <= arc) {
-      const ang = Math.PI / 2 + d / r;
-      return { x: -rx + r + Math.cos(ang) * r, y: ry - r + Math.sin(ang) * r };
-    }
-    d -= arc;
-    if (d <= straightV) return { x: -rx, y: ry - r - d };
-    d -= straightV;
-    if (d <= arc) {
-      const ang = Math.PI + d / r;
-      return { x: -rx + r + Math.cos(ang) * r, y: -ry + r + Math.sin(ang) * r };
-    }
-    d -= arc;
-    if (d <= straightH) return { x: -rx + r + d, y: -ry };
-    d -= straightH;
-    if (d <= arc) {
-      const ang = (Math.PI * 3) / 2 + d / r;
-      return { x: rx - r + Math.cos(ang) * r, y: -ry + r + Math.sin(ang) * r };
-    }
-    d -= arc;
-    return { x: rx, y: -ry + r + d };
-  };
-
-  const table = new Float32Array((ARC_STEPS + 1) * 2);
-  for (let i = 0; i <= ARC_STEPS; i++) {
-    const p = at((i / ARC_STEPS) * perim);
-    table[i * 2] = p.x;
-    table[i * 2 + 1] = p.y;
-  }
-  return table;
-}
-
 /** The copy column the orbit must not cross: bottom edge and half-width, px, in hero coordinates. */
 export interface KeepOut {
   /** Bottom of the buttons — the front arc passes beneath this. */
@@ -271,6 +199,11 @@ export interface KeepOut {
   halfWidth: number;
   /** Top of the eyebrow — the rear arc passes above this. */
   top: number;
+  /**
+   * Top of the block that sits under the ring (lead + buttons on phone and tablet).
+   * The front of the oval stays above it. 0 means there is no separate floor.
+   */
+  floor: number;
 }
 
 /** How much of a front stone may be cropped by the hero's bottom edge when space is tight. */
@@ -283,9 +216,9 @@ const CROP_ALLOWANCE: Record<OrbitTier, number> = { desktop: 0.3, tablet: 0.08, 
  * and when the viewport is too short the ring is lowered (front stones may
  * rise from the bottom edge) before the stones are scaled down a little.
  *
- * Phone and tablet cannot enclose a tall column with an ellipse that also
- * stays on screen, so every stone travels a rounded frame around the measured
- * copy. The loop, the fifteen stones and the desktop ellipse are unchanged.
+ * Phone and tablet use the same ellipse, closed around the short statement.
+ * The longer text and the buttons sit below the ring, so the oval can stay
+ * on screen. The loop, the fifteen stones and the desktop ellipse are unchanged.
  */
 export function computeGeometry(
   width: number,
@@ -298,7 +231,7 @@ export function computeGeometry(
   const cx = width / 2;
 
   if (tier !== "desktop") {
-    return frameGeometry(width, height, tier, keep, unit, s.tilt);
+    return ovalGeometry(width, height, tier, keep, unit, s.tilt);
   }
 
   let cy = height * 0.53;
@@ -331,16 +264,15 @@ export function computeGeometry(
     unit,
     tiltRad: (s.tilt * Math.PI) / 180,
     arc: buildArcTable(rx, ry),
-    path: null,
   };
 }
 
 /**
- * A rounded rectangle whose stone centres sit one radius-and-gap outside the
- * copy, and whose own outer edge stays inside the hero. Stones shrink until
- * that lane exists; they are never dropped and the ring never stops.
+ * An ellipse whose stone centres stay outside the measured statement, inside
+ * the hero, and above the block under the ring. Stones shrink until that oval
+ * exists; none are removed and the ring does not stop.
  */
-function frameGeometry(
+function ovalGeometry(
   width: number,
   height: number,
   tier: OrbitTier,
@@ -349,56 +281,66 @@ function frameGeometry(
   tilt: number,
 ): OrbitGeometry {
   const mobile = tier === "mobile";
-  const margin = mobile ? 6 : 12;
-  const header = mobile ? 78 : 88;
-  const gap0 = mobile ? 14 : 18;
-  const floor = mobile ? 36 : 48;
-  // Body of a size:1 stone, plus a sliver of its halo.
-  const reach = (u: number) => u * 0.5;
+  const margin = mobile ? 8 : 16;
+  const header = mobile ? 74 : 86;
+  const gap0 = mobile ? 16 : 20;
+  const floorUnit = mobile ? 38 : 52;
+  const reach = (u: number) => u * 0.52;
 
   const box = keep ?? {
-    top: height * 0.3,
-    bottom: height * 0.72,
-    halfWidth: Math.min(width * 0.32, mobile ? 140 : 280),
+    top: height * 0.36,
+    bottom: height * 0.5,
+    halfWidth: Math.min(width * 0.26, mobile ? 110 : 220),
+    floor: 0,
   };
+  const halfW = box.halfWidth;
+  const halfH = Math.max(18, (box.bottom - box.top) / 2);
+  const cy = (box.top + box.bottom) / 2;
+  const floorY = box.floor > box.bottom + 24 ? box.floor : height - margin;
 
   let unit = unit0;
   let gap = gap0;
-  for (let i = 0; i < 14; i++) {
-    const need = gap + 2 * reach(unit);
-    const side = width / 2 - box.halfWidth - margin;
-    const above = box.top - header;
-    const below = height - box.bottom - margin;
-    if (need <= side && need <= above && need <= below) break;
-    if (unit > floor) unit = Math.max(floor, unit * 0.9);
-    else if (gap > 8) gap -= 2;
-    else break;
-  }
-
-  const R = reach(unit);
-  const halfH = Math.max(24, (box.bottom - box.top) / 2);
-  let rx = box.halfWidth + gap + R;
-  let ry = halfH + gap + R;
-  const cy = (box.top + box.bottom) / 2;
-
-  // Stay inside the hero even when the lane is shorter than a full clearance.
-  rx = Math.min(rx, width / 2 - margin - R);
-  ry = Math.min(ry, cy - (header + R), height - margin - R - cy);
-  rx = Math.max(rx, box.halfWidth + 8);
-  ry = Math.max(ry, halfH + 8);
-
-  const cr = Math.min(mobile ? 20 : 32, rx * 0.32, ry * 0.14);
-  return {
+  const finish = (rx: number, ry: number, u: number): OrbitGeometry => ({
     tier,
     cx: Math.round(width / 2),
     cy: Math.round(cy),
     rx,
     ry,
-    unit,
+    unit: u,
     tiltRad: (tilt * Math.PI) / 180,
-    arc: new Float32Array(0),
-    path: buildFramePath(rx, ry, cr),
-  };
+    arc: buildArcTable(rx, ry),
+  });
+
+  for (let i = 0; i < 16; i++) {
+    const R = reach(unit);
+    const hx = halfW + gap + R;
+    const hy = halfH + gap + R;
+    const rxMax = width / 2 - margin - R;
+    const ryMax = Math.min(cy - header - R, floorY - 12 - R - cy);
+    if (rxMax > hx + 10 && ryMax > hy) {
+      let rx = Math.min(rxMax, Math.max(hx + 36, rxMax * 0.92));
+      for (let n = 0; n < 6; n++) {
+        const room = 1 - (hx / rx) ** 2;
+        if (room < 0.06) {
+          if (rx >= rxMax - 0.5) break;
+          rx = Math.min(rxMax, rx + (rxMax - rx) * 0.5);
+          continue;
+        }
+        const ryNeed = (hy / Math.sqrt(room)) * 1.06;
+        if (ryNeed <= ryMax) return finish(rx, ryNeed, unit);
+        if (rx >= rxMax - 0.5) break;
+        rx = Math.min(rxMax, rx + (rxMax - rx) * 0.5);
+      }
+    }
+    if (unit > floorUnit) unit = Math.max(floorUnit, unit * 0.9);
+    else if (gap > 8) gap -= 2;
+    else break;
+  }
+
+  const R = reach(unit);
+  const rx = Math.max(halfW + 12, Math.min(width / 2 - margin - R, width * 0.42));
+  const ry = Math.max(halfH + 12, Math.min(cy - header - R, floorY - 12 - R - cy));
+  return finish(rx, Math.max(ry, 64), unit);
 }
 
 export interface DepthSample {

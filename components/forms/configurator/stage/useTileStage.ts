@@ -11,7 +11,7 @@ export type StageStatus = "loading" | "webgl" | "fallback";
 export type StageConfig =
   | { kind: "ring"; metals: RingMaterial[] }
   | { kind: "gem"; gems: GemTile[] }
-  | { kind: "coin"; tiles: CoinTile[] };
+  | { kind: "coin"; tiles: CoinTile[]; /** Metal row: same coins, finer relief and a sharper frame. */ sharp?: boolean };
 
 /**
  * Mounts a shared WebGL canvas behind a row of option buttons.
@@ -75,7 +75,7 @@ export function useTileStage(
         } else if (cfg.kind === "coin") {
           const { createCoinEngine } = await import("./coin-engine");
           if (cancelled) return canvas.remove();
-          engine = createCoinEngine({ ...base, tiles: cfg.tiles });
+          engine = createCoinEngine({ ...base, tiles: cfg.tiles, sharp: cfg.sharp });
         } else {
           const { createGemEngine } = await import("./gem-engine");
           if (cancelled) return canvas.remove();

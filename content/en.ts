@@ -254,6 +254,7 @@ const en = {
       },
       select: "Select",
       selected: "Selected",
+      swipe: "Swipe",
       selectAria: "Select {name}",
       optionAria: "{field}: {option}",
       fields: {

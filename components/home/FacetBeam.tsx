@@ -6,8 +6,8 @@ import { FacetField } from "@/components/ui/FacetField";
 
 /**
  * A lantern on the closing facet field. The same surface is drawn again,
- * brighter, and shown only inside a soft beam. At rest the beam wanders;
- * a fine pointer picks it up and carries it across the cut.
+ * brighter, and shown only inside a soft beam. At rest the beam wanders.
+ * A mouse carries it on desktop; a finger carries it while dragging on a phone.
  * The beam sits under the section's type scrim, so the words stay readable.
  */
 export function FacetBeam({ seed, tone }: { seed: number; tone: SlotTone }) {
@@ -18,7 +18,6 @@ export function FacetBeam({ seed, tone }: { seed: number; tone: SlotTone }) {
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     let lx = 68;
     let ly = 46;
     let tx = lx;
@@ -28,17 +27,35 @@ export function FacetBeam({ seed, tone }: { seed: number; tone: SlotTone }) {
     let last = 0;
     let frame = 0;
 
-    const onMove = (e: PointerEvent) => {
-      if (!fine || e.pointerType === "touch") return;
+    const place = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
       const pad = 24;
-      if (e.clientX < r.left - pad || e.clientX > r.right + pad || e.clientY < r.top - pad || e.clientY > r.bottom + pad) {
+      const over =
+        e.clientX >= r.left - pad &&
+        e.clientX <= r.right + pad &&
+        e.clientY >= r.top - pad &&
+        e.clientY <= r.bottom + pad;
+      if (!over) {
         inside = false;
         return;
       }
       inside = true;
       tx = ((e.clientX - r.left) / r.width) * 100;
       ty = ((e.clientY - r.top) / r.height) * 100;
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch" || e.pointerType === "mouse" || e.pointerType === "pen" || e.pointerType === "") {
+        place(e);
+      }
+    };
+
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType === "touch") place(e);
+    };
+
+    const onUp = (e: PointerEvent) => {
+      if (e.pointerType === "touch") inside = false;
     };
 
     const tick = (now: number) => {
@@ -66,12 +83,18 @@ export function FacetBeam({ seed, tone }: { seed: number; tone: SlotTone }) {
     });
     io.observe(el);
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("pointercancel", onUp, { passive: true });
     frame = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(frame);
       io.disconnect();
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
     };
   }, []);
 

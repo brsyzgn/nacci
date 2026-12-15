@@ -98,10 +98,16 @@ body {
 @utility display-hero {
   font-family: var(--font-serif);
   font-weight: 300;
-  /* Stacked (phones / tablets): two refined lines. */
-  font-size: clamp(2.1rem, min(8.4vw, 7.4svh), 3.6rem);
-  line-height: 1.02;
+  /* Phones: a smaller statement, so the oval can close around it. */
+  font-size: clamp(1.65rem, 7.1vw, 1.9rem);
+  line-height: 1.04;
   letter-spacing: -0.022em;
+
+  /* Tablets: two refined lines. */
+  @media (min-width: 43.75rem) {
+    font-size: clamp(2.1rem, min(8.4vw, 7.4svh), 3.6rem);
+    line-height: 1.02;
+  }
 
   /* Laptops and up: ONE wide editorial line that echoes the orbit's ellipse. */
   @media (min-width: 64rem) {
@@ -1010,6 +1016,25 @@ input[type="date"].field-dark {
 .leo-diagram .leo-draw {
   animation-duration: 2.4s;
 }
+/* Quiet cue under a configurator row that continues past the phone edge. */
+@keyframes cfg-swipe {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+}
+.cfg-swipe-arrow {
+  animation: cfg-swipe 1.8s var(--ease-luxe) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cfg-swipe-arrow {
+    animation: none;
+  }
+}
+
 .leo-diagram-label {
   font-family: var(--font-sans);
   font-size: 10.5px;

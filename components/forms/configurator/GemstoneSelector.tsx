@@ -47,7 +47,7 @@ export function GemstoneSelector({
         onSelect={onSelect}
         stage={STAGE}
         labelledBy={labelledBy}
-        copy={{ select: prefs.select, selected: prefs.selected }}
+        copy={{ select: prefs.select, selected: prefs.selected, swipe: prefs.swipe }}
         selectedRef={selectedRef}
       />
       <div className="mt-2 flex justify-center md:justify-start">

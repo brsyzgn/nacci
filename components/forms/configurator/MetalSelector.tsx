@@ -39,7 +39,7 @@ export function MetalSelector({
       onSelect={onSelect}
       stage={STAGE}
       labelledBy={labelledBy}
-      copy={{ select: prefs.select, selected: prefs.selected }}
+      copy={{ select: prefs.select, selected: prefs.selected, swipe: prefs.swipe }}
       selectedRef={selectedRef}
     />
   );

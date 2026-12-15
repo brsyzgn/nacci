@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { usePrefersReducedMotion } from "@/lib/hooks";
 import { useTileStage, type StageConfig } from "./stage/useTileStage";
@@ -46,7 +46,7 @@ export function ObjectRow({
   onSelect: (id: string) => void;
   stage: StageConfig;
   labelledBy: string;
-  copy: { select: string; selected: string };
+  copy: { select: string; selected: string; swipe: string };
   /** Receives the selected button (for "change" shortcuts). */
   selectedRef?: (el: HTMLButtonElement | null) => void;
 }) {
@@ -72,6 +72,24 @@ export function ObjectRow({
   // Phones: keep the chosen object in view inside the snap carousel (only moves the
   // carousel itself, never the page).
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  useLayoutEffect(() => {
+    const sc = scrollerRef.current;
+    if (!sc) return;
+    const measure = () => {
+      const overflows = sc.scrollWidth > sc.clientWidth + 8;
+      const atEnd = sc.scrollLeft + sc.clientWidth >= sc.scrollWidth - 8;
+      setMore(overflows && !atEnd);
+    };
+    measure();
+    sc.addEventListener("scroll", measure, { passive: true });
+    const ro = new ResizeObserver(measure);
+    ro.observe(sc);
+    return () => {
+      sc.removeEventListener("scroll", measure);
+      ro.disconnect();
+    };
+  }, [items.length]);
   useEffect(() => {
     const sc = scrollerRef.current;
     const btn = sc?.querySelector<HTMLElement>('button[aria-pressed="true"]');
@@ -85,6 +103,7 @@ export function ObjectRow({
   const hover = (i: number, v: number) => engine.current?.set(i, { hover: v });
 
   return (
+    <div>
     <div
       ref={scrollerRef}
       role="group"
@@ -185,6 +204,15 @@ export function ObjectRow({
           );
         })}
       </div>
+    </div>
+    {more ? (
+      <p className="mt-1 flex items-center justify-end gap-3 md:hidden">
+        <span className="label-caps text-[0.58rem] tracking-[0.24em] text-mute">{copy.swipe}</span>
+        <span aria-hidden="true" className="cfg-swipe-arrow relative block h-px w-8 bg-champagne-deep/80">
+          <span className="absolute -right-px top-1/2 h-[5px] w-[5px] -translate-y-1/2 rotate-45 border-t border-r border-champagne-deep" />
+        </span>
+      </p>
+    ) : null}
     </div>
   );
 }
