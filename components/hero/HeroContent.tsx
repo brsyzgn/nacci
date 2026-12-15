@@ -31,65 +31,81 @@ export function HeroContent({ locale, hero, scrollProgress }: HeroContentProps) 
   return (
     <m.div
       style={{ y, opacity }}
-      className="relative z-50 flex w-full flex-col items-center px-10 pb-[11svh] pt-[calc(var(--header-h)+1rem)] text-center sm:px-12"
+      className="relative z-50 flex w-full flex-col items-center px-4 pb-8 pt-[calc(var(--header-h)+3.25rem)] text-center min-[700px]:px-12 min-[700px]:pb-[8svh] min-[700px]:pt-[calc(var(--header-h)+2.25rem)] min-[1100px]:pb-[11svh] min-[1100px]:pt-[calc(var(--header-h)+1rem)]"
     >
-      <m.p
-        data-orbit-ceiling
-        className="eyebrow mb-[clamp(0.75rem,2.4svh,1.5rem)] flex items-center gap-4 text-champagne-soft"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1.6, delay: 0.25 }}
+      {/* Narrow column below desktop so the orbit can travel in the gutters beside the type. */}
+      <div
+        data-orbit-copy
+        className="flex w-max max-w-[calc(100%-7.25rem)] flex-col items-center min-[700px]:max-w-[calc(100%-8.5rem)] min-[1100px]:w-full min-[1100px]:max-w-none"
       >
-        <span aria-hidden="true" className="h-px w-8 bg-current opacity-50 sm:w-10" />
-        <span>{hero.eyebrow}</span>
-        <span aria-hidden="true" className="h-px w-8 bg-current opacity-50 sm:w-10" />
-      </m.p>
-
-      <m.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1.7, delay: 0.4, ease: EASE }}
-        className="mb-[clamp(1rem,3svh,2.25rem)] text-pearl"
-      >
-        <Wordmark size="hero" />
-      </m.div>
-
-      <h1
-        id="hero-title"
-        aria-label={hero.titleLines.join(" ")}
-        className="display-hero flex w-full max-w-[78rem] flex-col items-center lg:flex-row lg:items-baseline lg:justify-center lg:gap-[0.55em]"
-      >
-        <RevealText as="span" text={hero.titleLines[0]} className="block whitespace-nowrap" immediate delay={0.7} stagger={0.12} />
-        {/* Same baseline, nudged a hair lower — an editorial offset, not a second heading. */}
-        <RevealText
-          as="span"
-          text={hero.titleLines[1]}
-          className="block whitespace-nowrap italic text-champagne-soft lg:relative lg:top-[0.07em]"
-          immediate
-          delay={1.2}
-          stagger={0.12}
-        />
-      </h1>
-
-      <m.div
-        className="mt-[clamp(1.1rem,3.2svh,2.25rem)] flex flex-col items-center"
-        initial={{ opacity: 0, y: 22 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1.5, delay: 1.6, ease: EASE }}
-      >
-        <p className="lead max-w-[38rem] text-pearl/75">{hero.lead}</p>
-        <div
-          data-orbit-keepout
-          className="mt-[clamp(1.5rem,4.2svh,2.75rem)] flex flex-col items-stretch gap-3 sm:flex-row sm:gap-4"
+        <m.p
+          data-orbit-ceiling
+          className="eyebrow mb-3 flex items-center gap-2 text-champagne-soft max-[699px]:!tracking-[0.1em] min-[700px]:mb-[clamp(0.75rem,2.4svh,1.5rem)] min-[700px]:gap-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1.6, delay: 0.25 }}
         >
-          <ButtonLink href={localizedHref(locale, "/#begin")} surface="dark" variant="solid">
-            {hero.primary}
-          </ButtonLink>
-          <ButtonLink href={localizedHref(locale, "/#maison")} surface="dark" variant="outline">
-            {hero.secondary}
-          </ButtonLink>
-        </div>
-      </m.div>
+          <span aria-hidden="true" className="h-px w-2.5 bg-current opacity-50 min-[700px]:w-8 min-[1100px]:w-10" />
+          <span>{hero.eyebrow}</span>
+          <span aria-hidden="true" className="h-px w-2.5 bg-current opacity-50 min-[700px]:w-8 min-[1100px]:w-10" />
+        </m.p>
+
+        <m.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1.7, delay: 0.4, ease: EASE }}
+          className="mb-4 text-pearl min-[700px]:mb-[clamp(1rem,3svh,2.25rem)]"
+        >
+          <Wordmark size="hero" className="max-[699px]:!tracking-[0.22em]" />
+        </m.div>
+
+        <h1
+          id="hero-title"
+          aria-label={hero.titleLines.join(" ")}
+          className="display-hero flex w-auto max-w-[78rem] flex-col items-center min-[1100px]:w-full lg:flex-row lg:items-baseline lg:justify-center lg:gap-[0.55em]"
+        >
+          <RevealText as="span" text={hero.titleLines[0]} className="block whitespace-nowrap" immediate delay={0.7} stagger={0.12} />
+          {/* Same baseline, nudged a hair lower — an editorial offset, not a second heading. */}
+          <RevealText
+            as="span"
+            text={hero.titleLines[1]}
+            className="block whitespace-nowrap italic text-champagne-soft lg:relative lg:top-[0.07em]"
+            immediate
+            delay={1.2}
+            stagger={0.12}
+          />
+        </h1>
+
+        <m.div
+          className="mt-4 flex w-full flex-col items-center min-[700px]:mt-[clamp(1.1rem,3.2svh,2.25rem)]"
+          initial={{ opacity: 0, y: 22 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1.5, delay: 1.6, ease: EASE }}
+        >
+          <p className="lead max-w-[38rem] text-pearl/75">{hero.lead}</p>
+          <div
+            data-orbit-keepout
+            className="mt-5 flex w-full flex-col items-stretch gap-2.5 min-[700px]:mt-[clamp(1.5rem,4.2svh,2.75rem)] min-[700px]:w-auto min-[700px]:flex-row min-[700px]:gap-4"
+          >
+            <ButtonLink
+              href={localizedHref(locale, "/#begin")}
+              surface="dark"
+              variant="solid"
+              className="max-[699px]:!min-h-12 max-[699px]:!gap-2 max-[699px]:!px-4 max-[699px]:!py-3 max-[699px]:!text-[0.625rem] max-[699px]:!tracking-[0.12em]"
+            >
+              {hero.primary}
+            </ButtonLink>
+            <ButtonLink
+              href={localizedHref(locale, "/#maison")}
+              surface="dark"
+              variant="outline"
+              className="max-[699px]:!min-h-12 max-[699px]:!gap-2 max-[699px]:!px-4 max-[699px]:!py-3 max-[699px]:!text-[0.625rem] max-[699px]:!tracking-[0.12em]"
+            >
+              {hero.secondary}
+            </ButtonLink>
+          </div>
+        </m.div>
+      </div>
     </m.div>
   );
 }

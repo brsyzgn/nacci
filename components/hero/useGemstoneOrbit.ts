@@ -11,6 +11,7 @@ import {
   type KeepOut,
   easeLuxe,
   lerp,
+  pointOnPath,
   sampleDepth,
   smoothstep,
   thetaFromFraction,
@@ -196,8 +197,8 @@ export function useGemstoneOrbit(
     // The copy block marks the strip the ring must not cross (`data-orbit-keepout`).
     // Measured with offsetTop/Height so entrance and scroll transforms don't skew it.
     const keepEl = host.querySelector<HTMLElement>("[data-orbit-keepout]");
+    const copyEl = host.querySelector<HTMLElement>("[data-orbit-copy]");
     const measureKeep = (): KeepOut | null => {
-      if (!keepEl) return null;
       const origin = (el: HTMLElement) => {
         let y = 0;
         let node: HTMLElement | null = el;
@@ -207,6 +208,12 @@ export function useGemstoneOrbit(
         }
         return y;
       };
+      // Phone and tablet frame the whole column. Desktop still clears the button row only.
+      if (tierForWidth(hostWidth) !== "desktop" && copyEl) {
+        const top = origin(copyEl);
+        return { top, bottom: top + copyEl.offsetHeight, halfWidth: copyEl.offsetWidth / 2 };
+      }
+      if (!keepEl) return null;
       const buttons = origin(keepEl);
       const ceiling = host.querySelector<HTMLElement>("[data-orbit-ceiling]");
       return {
@@ -327,16 +334,31 @@ export function useGemstoneOrbit(
         }
         s.u = (s.u + rate * dt * ramp * speedMul) % 1; // hover never slows the ring; an open card only calms it
 
-        const theta = thetaFromFraction(s.u, g.arc);
-        const sinT = Math.sin(theta);
-        const cosT = Math.cos(theta);
-        sampleDepth(sinT, tier, sample);
-
-        // Position on the (slightly foreshortened) ellipse, then tilt the ring.
-        const persp = lerp(cfg.perspective, 1, sample.d);
-        const grow = (1 + SCROLL_EXPAND * scroll) * lerp(0.93, 1, e);
-        const lx = g.rx * grow * cosT * persp;
-        const ly = g.ry * grow * sinT * persp;
+        let sinT: number;
+        let cosT: number;
+        let lx: number;
+        let ly: number;
+        if (g.path) {
+          // Rounded frame: stones stay on the path (entrance scales them, it does not pull them onto the type).
+          const p = pointOnPath(s.u, g.path);
+          sinT = clamp(p.y / g.ry, -1, 1);
+          cosT = clamp(p.x / g.rx, -1, 1);
+          sampleDepth(sinT, tier, sample);
+          const persp = lerp(cfg.perspective, 1, sample.d);
+          const grow = 1 + SCROLL_EXPAND * scroll;
+          lx = p.x * grow * persp;
+          ly = p.y * grow;
+        } else {
+          const theta = thetaFromFraction(s.u, g.arc);
+          sinT = Math.sin(theta);
+          cosT = Math.cos(theta);
+          sampleDepth(sinT, tier, sample);
+          // Position on the (slightly foreshortened) ellipse, then tilt the ring.
+          const persp = lerp(cfg.perspective, 1, sample.d);
+          const grow = (1 + SCROLL_EXPAND * scroll) * lerp(0.93, 1, e);
+          lx = g.rx * grow * cosT * persp;
+          ly = g.ry * grow * sinT * persp;
+        }
         let x = g.cx + lx * cosTilt - ly * sinTilt;
         let y = g.cy + lx * sinTilt + ly * cosTilt;
 
@@ -387,8 +409,8 @@ export function useGemstoneOrbit(
         el.style.filter = `brightness(${brightness.toFixed(3)})`;
 
         const depthZ = Math.round(sample.d * 100) + (i === hit ? 1 : 0);
-        // On a phone the oval crosses the statement. The letters stay in front;
-        // depth still reads through size and light. A selected stone rises above.
+        // The phone frame already clears the type. Depth still reads through size and
+        // light, and a selected stone rises above the sheet.
         const z = sel > 0.02 ? 150 : tier === "desktop" ? depthZ : Math.min(depthZ, 40);
         if (z !== s.z) {
           s.z = z;
@@ -522,6 +544,7 @@ export function useGemstoneOrbit(
     });
     resizeObserver.observe(container);
     // Copy reflow (web fonts, locale) moves the keep-out strip without resizing the hero.
+    if (copyEl) resizeObserver.observe(copyEl);
     if (keepEl?.offsetParent) resizeObserver.observe(keepEl.offsetParent);
 
     let intersection: IntersectionObserver | null = null;
