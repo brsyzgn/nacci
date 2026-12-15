@@ -311,30 +311,12 @@ export const gemstones: readonly GemstoneConfig[] = [
 /**
  * Which stones appear in each tier, in orbit order. Placements are spread
  * evenly, so the order IS the composition: diamonds lead, colour punctuates.
- * Tablet and mobile are curated subsets — never a shrunken desktop.
+ * Mobile and tablet show every stone the desktop ring shows, on a wider oval.
  */
 export const orbitLayouts: Record<OrbitTier, readonly string[]> = {
   desktop: gemstones.map((s) => s.id),
-  tablet: [
-    "round-brilliant",
-    "emerald-cut-diamond",
-    "sapphire",
-    "pear-diamond",
-    "cushion-diamond",
-    "ruby",
-    "oval-diamond",
-    "leonardo-da-vinci-cut",
-    "radiant-diamond",
-  ],
-  mobile: [
-    "round-brilliant",
-    "emerald-cut-diamond",
-    "sapphire",
-    "pear-diamond",
-    "ruby",
-    "oval-diamond",
-    "leonardo-da-vinci-cut",
-  ],
+  tablet: gemstones.map((s) => s.id),
+  mobile: gemstones.map((s) => s.id),
 };
 
 /** Orbit fraction where the first stone of each tier starts. */

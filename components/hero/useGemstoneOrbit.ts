@@ -377,7 +377,10 @@ export function useGemstoneOrbit(
         el.style.opacity = opacity.toFixed(3);
         el.style.filter = `brightness(${brightness.toFixed(3)})`;
 
-        const z = sel > 0.02 ? 150 : Math.round(sample.d * 100) + (i === hit ? 1 : 0);
+        const depthZ = Math.round(sample.d * 100) + (i === hit ? 1 : 0);
+        // On a phone the oval crosses the statement. The letters stay in front;
+        // depth still reads through size and light. A selected stone rises above.
+        const z = sel > 0.02 ? 150 : tier === "desktop" ? depthZ : Math.min(depthZ, 40);
         if (z !== s.z) {
           s.z = z;
           el.style.zIndex = String(z);

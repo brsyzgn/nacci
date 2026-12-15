@@ -118,23 +118,23 @@ export const TIERS: Record<OrbitTier, TierSettings> = {
     parallax: 16,
   },
   tablet: {
-    periodS: 58,
-    frontUnit: (w) => clamp(w * 0.088, 66, 104),
-    rearScale: 0.55,
-    rearOpacity: 0.34,
-    rearBrightness: 0.6,
-    perspective: 0.95,
-    tilt: -2,
+    periodS: 52,
+    frontUnit: (w) => clamp(w * 0.22, 140, 200),
+    rearScale: 0.62,
+    rearOpacity: 0.7,
+    rearBrightness: 0.8,
+    perspective: 0.96,
+    tilt: -2.6,
     parallax: 0,
   },
   mobile: {
-    periodS: 62,
-    frontUnit: (w) => clamp(w * 0.19, 58, 84),
-    rearScale: 0.6,
-    rearOpacity: 0.42,
-    rearBrightness: 0.62,
-    perspective: 0.96,
-    tilt: 0,
+    periodS: 52,
+    frontUnit: (w) => clamp(w * 0.48, 156, 210),
+    rearScale: 0.66,
+    rearOpacity: 0.78,
+    rearBrightness: 0.84,
+    perspective: 0.97,
+    tilt: -2.4,
     parallax: 0,
   },
 };
@@ -199,7 +199,7 @@ export interface KeepOut {
 }
 
 /** How much of a front stone may be cropped by the hero's bottom edge when space is tight. */
-const CROP_ALLOWANCE: Record<OrbitTier, number> = { desktop: 0.3, tablet: 0.3, mobile: 0.5 };
+const CROP_ALLOWANCE: Record<OrbitTier, number> = { desktop: 0.3, tablet: 0.3, mobile: 0.62 };
 
 /**
  * Orbit geometry from the hero's box. The ring is deliberately wide and low so
@@ -228,16 +228,21 @@ export function computeGeometry(
     ry = Math.min(height * 0.3, height - cy - unit * 0.55 - 26);
     rx = Math.min(width / 2 - unit * 0.4 - margin, ry * 3.2);
   } else if (tier === "tablet") {
-    cy = height * 0.535;
-    rx = width / 2 - unit * 0.38 - 14;
-    ry = Math.min(height * 0.31, height - cy - unit * 0.55 - 22, rx * 0.85);
+    // Same wide oval as the phone, scaled to the wider frame. A near-equal
+    // rx and ry reads as a circle here too.
+    rx = width * 0.82;
+    ry = rx * 0.36;
+    cy = height * 0.48;
   } else {
-    cy = height * 0.535;
-    ry = Math.min(height * 0.4, height - cy - unit * 0.55 - 14);
-    rx = width / 2 - unit * 0.12; // hugs the edges, partly cropped — copy keeps a clear 40px column
+    // Horizontal oval, the same family as the desktop ring. The ellipse is
+    // wider than the phone, so the left and right stones crop at the frame
+    // and the hole around the statement stays clearly wider than it is tall.
+    rx = width * 1.45;
+    ry = rx * 0.42;
+    cy = height * 0.56;
   }
 
-  if (keep) {
+  if (keep && tier !== "mobile") {
     const clearance = 16;
     // Top edge of a front stone at the moment it enters the copy column.
     const column = Math.sqrt(Math.max(0, 1 - (keep.halfWidth / rx) ** 2));
